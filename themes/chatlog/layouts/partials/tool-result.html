@@ -1,0 +1,7 @@
+<div class="io out{{ if .is_error }} error{{ end }}">
+  {{ range .content }}
+    {{ if eq .type "text" }}<pre>{{ .text }}</pre>
+    {{ else if eq .type "image" }}<div class="img-placeholder">🖼 画像（エクスポートには本体が含まれません）</div>
+    {{ else }}<pre>{{ jsonify (dict "indent" "  ") . }}</pre>{{ end }}
+  {{ end }}
+</div>

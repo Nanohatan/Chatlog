@@ -1,0 +1,34 @@
+{{ define "main" }}
+{{ $chat := .Params.chat }}
+{{ $page := . }}
+
+{{/* current_leaf から親をたどって、表示中のブランチだけを時系列に並べる */}}
+{{ $msgs := slice }}
+{{ $cur := $chat.current_leaf_message_uuid }}
+{{ range $chat.chat_messages }}
+  {{ $found := false }}
+  {{ range $chat.chat_messages }}
+    {{ if and (not $found) $cur (eq .uuid $cur) }}
+      {{ $msgs = append $msgs (slice .) }}
+      {{ $cur = .parent_message_uuid }}
+      {{ $found = true }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+{{ if not $msgs }}{{ $msgs = $chat.chat_messages }}{{ end }}
+
+<article class="chat-page">
+  <header class="chat-header">
+    <h1>{{ .Title }}</h1>
+    <p class="meta">
+      {{ .Date.Format "2006-01-02 15:04" }} UTC
+      {{ with $chat.model }}· <span class="badge">{{ . }}</span>{{ end }}
+    </p>
+  </header>
+  <div class="chat">
+    {{ range $msgs }}
+      {{ partial "message.html" (dict "msg" . "page" $page) }}
+    {{ end }}
+  </div>
+</article>
+{{ end }}

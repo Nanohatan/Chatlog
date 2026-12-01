@@ -1,0 +1,21 @@
+{{/* data/chats/*.json を 1 会話 = 1 ページとして生成する。
+     1 ファイルに 1 会話（オブジェクト）でも、複数会話（配列）でも可。 */}}
+{{ range $file, $data := .Site.Data.chats }}
+  {{ $chats := slice }}
+  {{ if reflect.IsSlice $data }}{{ $chats = $data }}{{ else }}{{ $chats = slice $data }}{{ end }}
+  {{ range $chats }}
+    {{ $title := .name | default $file }}
+    {{ $dates := dict }}
+    {{ with .created_at }}{{ $dates = merge $dates (dict "date" (time.AsTime .)) }}{{ end }}
+    {{ with .updated_at }}{{ $dates = merge $dates (dict "lastmod" (time.AsTime .)) }}{{ end }}
+    {{ $page := dict
+      "kind" "page"
+      "path" (.uuid | default $file)
+      "title" $title
+      "dates" $dates
+      "content" (dict "mediaType" "text/markdown" "value" "")
+      "params" (dict "chat" . "model" .model)
+    }}
+    {{ $.AddPage $page }}
+  {{ end }}
+{{ end }}

@@ -1,0 +1,11 @@
+{{ define "main" }}
+<section class="chat-list">
+  <h1 class="page-title">{{ .Title | default "チャット一覧" }}</h1>
+  {{ $pages := where site.RegularPages "Section" "chats" }}
+  {{ range $pages.ByDate.Reverse }}
+    {{ partial "chat-card.html" . }}
+  {{ else }}
+    <p class="empty">sample_json/ に JSON を置くとここに並びます。</p>
+  {{ end }}
+</section>
+{{ end }}

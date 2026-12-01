@@ -1,0 +1,57 @@
+{{ $m := .msg }}
+{{ $page := .page }}
+{{ $isHuman := eq $m.sender "human" }}
+<div class="msg {{ if $isHuman }}msg-human{{ else }}msg-assistant{{ end }}" id="m-{{ $m.uuid }}">
+  {{ if not $isHuman }}<div class="avatar" aria-hidden="true">✳︎</div>{{ end }}
+  <div class="msg-body">
+    {{ with $m.attachments }}<div class="files">{{ range . }}<span class="file">📎 {{ .file_name | default "添付" }}</span>{{ end }}</div>{{ end }}
+    {{ with $m.files }}<div class="files">{{ range . }}<span class="file">🖼 {{ .file_name | default "ファイル" }}</span>{{ end }}</div>{{ end }}
+
+    {{ $blocks := $m.content }}
+    {{ if not $blocks }}{{ $blocks = slice (dict "type" "text" "text" $m.text) }}{{ end }}
+
+    {{ range $blocks }}
+      {{ if eq .type "text" }}
+        {{ if $isHuman }}
+          <div class="bubble plain">{{ .text }}</div>
+        {{ else }}
+          <div class="bubble md">{{ $page.RenderString (dict "display" "block") .text }}</div>
+        {{ end }}
+
+      {{ else if eq .type "thinking" }}
+        {{ $label := "思考" }}
+        {{ with .summaries }}{{ with (index (last 1 .) 0).summary }}{{ $label = . }}{{ end }}{{ end }}
+        <details class="step thinking">
+          <summary><span class="step-icon">💭</span>{{ $label }}</summary>
+          <div class="step-body">
+            {{ with .summaries }}<ul>{{ range . }}<li>{{ .summary }}</li>{{ end }}</ul>{{ end }}
+            {{ with .thinking }}<div class="thinking-text">{{ . }}</div>{{ end }}
+          </div>
+        </details>
+
+      {{ else if eq .type "tool_use" }}
+        {{ $id := .id }}
+        <details class="step tool">
+          <summary><span class="step-icon">🔧</span>{{ .message | default .name }} <code class="tool-name">{{ .name }}</code></summary>
+          <div class="step-body">
+            {{ with .input.description }}<p class="tool-desc">{{ . }}</p>{{ end }}
+            {{ with .input.command }}<pre class="io in">{{ . }}</pre>
+            {{ else }}{{ with .input.query }}<pre class="io in">🔍 {{ . }}</pre>
+            {{ else }}<pre class="io in">{{ jsonify (dict "indent" "  ") .input }}</pre>{{ end }}{{ end }}
+            {{ range $blocks }}
+              {{ if and (eq .type "tool_result") (eq .tool_use_id $id) }}
+                {{ partial "tool-result.html" . }}
+              {{ end }}
+            {{ end }}
+          </div>
+        </details>
+
+      {{ else if eq .type "tool_result" }}
+        {{/* 対応する tool_use の中で描画済み */}}
+
+      {{ else }}
+        <details class="step other"><summary>{{ .type }}</summary><pre class="io">{{ jsonify (dict "indent" "  ") . }}</pre></details>
+      {{ end }}
+    {{ end }}
+  </div>
+</div>
