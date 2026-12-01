@@ -1,6 +1,6 @@
 {{/* data/chats/*.json を 1 会話 = 1 ページとして生成する。
      1 ファイルに 1 会話（オブジェクト）でも、複数会話（配列）でも可。 */}}
-{{ range $file, $data := .Site.Data.chats }}
+{{ range $file, $data := hugo.Data.chats }}
   {{ $chats := slice }}
   {{ if reflect.IsSlice $data }}{{ $chats = $data }}{{ else }}{{ $chats = slice $data }}{{ end }}
   {{ range $chats }}
